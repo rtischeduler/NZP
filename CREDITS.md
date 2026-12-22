@@ -1,13 +1,12 @@
 # Credits
-Game rules are ported from Nazi Zombies: Portable QuakeC by the NZ:P Team
-(https://github.com/nzp-team/quakec), licensed under the GNU GPL v2 (see LICENSE).
-This port is modified from the original and is distributed under the same license.
-Source: https://github.com/rtischeduler/NZP
+Unofficial Roblox port of Nazi Zombies: Portable (NZ:P). Not affiliated with or endorsed by
+the NZ:P Team, Activision or Roblox.
 
-NZ:P assets (modified: converted to pixel data) are listed below.
+- Game rules and HUD layout: ported from NZ:P QuakeC (c) NZ:P Team,
+  https://github.com/nzp-team/quakec, GNU GPL v2 or later (see LICENSE). Modified for Roblox.
+- Score plate: gfx/hud/default/score/moneyback.tga (c) NZ:P Team, CC BY-SA 4.0,
+  https://creativecommons.org/licenses/by-sa/4.0/ . Modified: converted to pixel data.
+- HUD font: VT323, Copyright 2011 The VT323 Project Authors, SIL Open Font License 1.1.
+  Modified: rasterised to pixel data.
 
-HUD font: VT323, (c) The VT323 Project Authors, SIL Open Font License 1.1
-(https://fonts.google.com/specimen/VT323), embedded as pixel data.
-
-Score plate: gfx/hud/default/score/moneyback.tga, (c) NZ:P Team, CC BY-SA 4.0
-(https://creativecommons.org/licenses/by-sa/4.0/).
+Source code of this port: https://github.com/rtischeduler/NZP
