@@ -2,6 +2,7 @@
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local process = require("@lune/process")
+local bsp = require("./bsp")
 
 local input, output, report, dir, manifest = table.unpack(process.args)
 local game = roblox.deserializePlace(fs.readFile(input))
@@ -36,6 +37,29 @@ for path in fs.readFile(manifest):gmatch("[^\r\n]+") do
 		changed += 1
 		table.insert(lines, `- {action} {path}`)
 	end
+end
+
+-- maps/*.bsp -> ServerStorage.NZMaps (rebuilt on every publish)
+local storage = game:GetService("ServerStorage")
+local old = storage:FindFirstChild("NZMaps")
+local files = {}
+if fs.isDir("maps") then
+	for _, f in fs.readDir("maps") do
+		if f:lower():match("%.bsp$") then table.insert(files, f) end
+	end
+end
+table.sort(files)
+if old or #files > 0 then
+	if old then old:Destroy() end
+	local root = roblox.Instance.new("Folder")
+	root.Name = "NZMaps"
+	root.Parent = storage
+	for _, f in files do
+		local map, parts = bsp.convert(fs.readFile("maps/" .. f), f:sub(1, -5))
+		map.Parent = root
+		table.insert(lines, `- map {f}: {parts} parts`)
+	end
+	changed += 1
 end
 
 fs.writeFile(output, roblox.serializePlace(game))

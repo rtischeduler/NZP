@@ -1,0 +1,10 @@
+-- unit tests: lune run tests/bsp_test
+local bsp = require("../tools/bsp")
+local r = bsp.merge({ [0] = { [0] = 1, [1] = 1 }, [1] = { [0] = 1, [1] = 1 } }, 2, 2)
+assert(#r == 1 and r[1][3] == 2 and r[1][4] == 2)
+assert(#bsp.merge({ [0] = { [0] = 1, [1] = 2 } }, 2, 1) == 2)
+local p = bsp.toRoblox(13, 26, 39)
+assert(math.abs(p.X - 1) < 1e-4 and math.abs(p.Y - 503) < 1e-3 and math.abs(p.Z + 2) < 1e-4)
+local e = bsp.entities('{\n"classname" "spawn_zombie"\n"origin" "1 2 3"\n}\n')
+assert(#e == 1 and e[1].classname == "spawn_zombie")
+print("bsp ok")

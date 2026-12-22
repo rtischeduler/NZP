@@ -1,6 +1,9 @@
 name: Publish Edited Scripts
 
 on:
+  push:
+    branches: [main]
+    paths: ["EditedScripts/**", "maps/**", "tools/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -15,7 +18,7 @@ on:
       universe_id:
         description: "Roblox Universe ID"
         required: false
-        default: "10169054221"
+        default: "10792863733"
         type: string
       place_id:
         description: "Optional place ID; skips the universe lookup"
@@ -39,12 +42,13 @@ jobs:
           sparse-checkout: |
             EditedScripts
             tools
+            maps
 
       - name: Resolve universe ID -> root place ID
         id: place
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-          UNIVERSE_ID: ${{ inputs.universe_id || vars.ROBLOX_UNIVERSE_ID || '10169054221' }}
+          UNIVERSE_ID: ${{ inputs.universe_id || vars.ROBLOX_UNIVERSE_ID || '10792863733' }}
           PLACE_ID_OVERRIDE: ${{ inputs.place_id || vars.ROBLOX_PLACE_ID }}
         run: |
           set -uo pipefail
@@ -147,7 +151,7 @@ jobs:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           PLACE_ID: ${{ steps.place.outputs.place_id }}
           UNIVERSE_ID: ${{ steps.place.outputs.universe_id }}
-          VERSION_TYPE: ${{ inputs.version_type }}
+          VERSION_TYPE: ${{ inputs.version_type || 'Published' }}
         run: |
           set -euo pipefail
           MAX_ATTEMPTS=10

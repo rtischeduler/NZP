@@ -60,36 +60,27 @@ local function make(class, props)
 	return inst
 end
 
--- Placeholder test map (original layout, not a CoD map)
 local map = make("Folder", { Name = "NZMap", Parent = workspace })
 local ORIGIN = Vector3.new(0, 50, 0)
+local WOOD = Color3.fromRGB(110, 75, 45)
+local playerSpawns = {}
 
-local function block(size, offset, color, extra)
-	local p = make("Part", { Size = size, Position = ORIGIN + offset, Color = color, Anchored = true })
+local function block(size, cf, color, extra)
+	local p = make("Part", { Size = size, CFrame = cf, Color = color, Anchored = true })
 	for k, v in extra or {} do p[k] = v end
 	p.Parent = map
 	return p
 end
 
-local GREY, WOOD = Color3.fromRGB(90, 90, 95), Color3.fromRGB(110, 75, 45)
-block(Vector3.new(60, 1, 100), Vector3.new(0, -0.5, 0), Color3.fromRGB(60, 55, 50))
-for _, x in { -30, 30 } do block(Vector3.new(1, 14, 60), Vector3.new(x, 7, 0), GREY) end
-
-local function addWindow(side) -- side is -1 or 1 along Z
-	local z = 30 * side
-	for _, x in { -18, 18 } do block(Vector3.new(24, 14, 1), Vector3.new(x, 7, z), GREY) end
-	block(Vector3.new(12, 14, 1), Vector3.new(0, 7, z), GREY,
+-- cf is the window centre; +Z of cf points outside
+local function addWindow(cf, width, height, spawn)
+	block(Vector3.new(width, height, 1), cf, WOOD,
 		{ Transparency = 1, CollisionGroup = "Blocker", CanQuery = false })
-	local window = {
-		boards = {},
-		count = 6,
-		outside = ORIGIN + Vector3.new(0, 3, z + 3 * side),
-		inside = ORIGIN + Vector3.new(0, 3, z - 4 * side),
-		spawn = ORIGIN + Vector3.new(0, 3, z + 16 * side),
-	}
-	for i = 1, window.count do
-		window.boards[i] = block(Vector3.new(12, 0.8, 0.4), Vector3.new(0, i * 1.1, z), WOOD,
-			{ CanCollide = false, CanQuery = false })
+	local window = { boards = {}, count = 6, spawn = spawn,
+		outside = (cf * CFrame.new(0, 0, 3)).Position, inside = (cf * CFrame.new(0, 0, -4)).Position }
+	for i = 1, 6 do
+		window.boards[i] = block(Vector3.new(width, height / 10, 0.4), cf * CFrame.new(0, height * (i - 3.5) / 7, 0),
+			WOOD, { CanCollide = false, CanQuery = false })
 	end
 	local prompt = make("ProximityPrompt", {
 		ActionText = "Rebuild", ObjectText = "Barricade", HoldDuration = 1,
@@ -107,8 +98,71 @@ local function addWindow(side) -- side is -1 or 1 along Z
 	end)
 	table.insert(windows, window)
 end
-addWindow(-1)
-addWindow(1)
+
+-- Unions each BSP face's colour parts (keeps per-part colours)
+local function buildGeometry(folder)
+	for _, face in folder:GetChildren() do
+		local parts = face:GetChildren()
+		for i = 1, #parts, 200 do
+			local batch = table.move(parts, i, math.min(i + 199, #parts), 1, {})
+			local base = table.remove(batch, 1)
+			if #batch == 0 then
+				base.Parent = map
+				continue
+			end
+			local ok, union = pcall(base.UnionAsync, base, batch, Enum.CollisionFidelity.PreciseConvexDecomposition)
+			if ok then
+				union.Anchored, union.UsePartColor, union.CanCollide = true, false, base.CanCollide
+				union.Parent = map
+			else
+				warn("union failed, keeping parts:", union)
+				base.Parent = map
+				for _, p in batch do p.Parent = map end
+			end
+		end
+	end
+end
+
+local function nearest(list, position)
+	local best, dist = nil, math.huge
+	for _, p in list do
+		local d = (p.Position - position).Magnitude
+		if d < dist then best, dist = p, d end
+	end
+	return best, dist
+end
+
+local maps = game:GetService("ServerStorage"):FindFirstChild("NZMaps")
+local bspMap = maps and maps:GetChildren()[1]
+if bspMap then
+	buildGeometry(bspMap.Geometry)
+	for _, m in bspMap.PlayerSpawns:GetChildren() do table.insert(playerSpawns, m.Position) end
+	local spawners = bspMap.ZombieSpawns:GetChildren()
+	for _, m in bspMap.Barricades:GetChildren() do
+		local spawner = nearest(spawners, m.Position)
+		if spawner then
+			local cf = m.CFrame
+			-- face the side the nearest zombie spawner is on
+			if cf:PointToObjectSpace(spawner.Position).Z < 0 then cf *= CFrame.Angles(0, math.pi, 0) end
+			addWindow(cf, 5, 5, spawner.Position)
+		end
+	end
+	assert(#playerSpawns > 0 and #windows > 0, "map needs a player spawn, a barricade and a zombie spawn")
+else
+	-- Placeholder test room (used while maps/ is empty)
+	local GREY = Color3.fromRGB(90, 90, 95)
+	local function at(x, y, z) return CFrame.new(ORIGIN + Vector3.new(x, y, z)) end
+	block(Vector3.new(60, 1, 100), at(0, -0.5, 0), Color3.fromRGB(60, 55, 50))
+	for _, x in { -30, 30 } do block(Vector3.new(1, 14, 60), at(x, 7, 0), GREY) end
+	for _, side in { -1, 1 } do
+		for _, x in { -18, 18 } do block(Vector3.new(24, 14, 1), at(x, 7, 30 * side), GREY) end
+		local cf = at(0, 4, 30 * side)
+		if side < 0 then cf *= CFrame.Angles(0, math.pi, 0) end
+		addWindow(cf, 12, 8, ORIGIN + Vector3.new(0, 3, 46 * side))
+		block(Vector3.new(12, 6, 1), at(0, 11, 30 * side), GREY)
+	end
+	for x = -8, 8, 4 do table.insert(playerSpawns, ORIGIN + Vector3.new(x, 4, 0)) end
+end
 
 -- HUD (built and updated from the server)
 local function buildHud(player)
@@ -185,7 +239,7 @@ local function spawnPlayer(player)
 	local humanoid = character:WaitForChild("Humanoid")
 	local regen = character:FindFirstChild("Health")
 	if regen then regen:Destroy() end -- replaced by NZP regen below
-	character:PivotTo(CFrame.new(ORIGIN + Vector3.new(math.random(-8, 8), 4, 0)))
+	character:PivotTo(CFrame.new(playerSpawns[math.random(#playerSpawns)] + Vector3.new(0, 1, 0)))
 	d.ammo, d.reserve, d.reloading = Rules.COLT.mag, Rules.COLT.reserve, false
 	d.regenAt, d.wasLow = 0, false
 	d.lastHealth = humanoid.Health
@@ -251,7 +305,7 @@ end
 local function thinkZombie(z, now)
 	if z.stage == "approach" then
 		z.humanoid:MoveTo(z.window.outside)
-		if (z.root.Position - z.window.outside).Magnitude < 3 then z.stage = "tear" end
+		if ((z.root.Position - z.window.outside) * Vector3.new(1, 0, 1)).Magnitude < 3 then z.stage = "tear" end
 	elseif z.stage == "tear" then
 		if z.window.count == 0 then
 			z.stage = "enter"
@@ -262,7 +316,7 @@ local function thinkZombie(z, now)
 		end
 	elseif z.stage == "enter" then
 		z.humanoid:MoveTo(z.window.inside)
-		if (z.root.Position - z.window.inside).Magnitude < 3 then z.stage = "chase" end
+		if ((z.root.Position - z.window.inside) * Vector3.new(1, 0, 1)).Magnitude < 3 then z.stage = "chase" end
 	else
 		local player, dist = nearestPlayer(z.root.Position)
 		if not player then return end
