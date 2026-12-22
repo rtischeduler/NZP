@@ -1,0 +1,34 @@
+--!nonstrict
+-- GPL-2.0-or-later. Ported from nzp-team/quakec (c) NZ:P Team; modified for Roblox.
+-- The only client script: menu, HUD and screen scaling.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+local Font = require(script:WaitForChild("Font"))
+local remote = ReplicatedStorage:WaitForChild("NZMenu")
+
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset = "NZ", false, true
+gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+local root = Instance.new("Frame")
+root.BackgroundTransparency, root.Parent = 1, gui
+local scale = Instance.new("UIScale")
+scale.Parent = root
+
+local menu, updateMenu = require(script:WaitForChild("Menu"))(Font, root, remote)
+local hud, update = require(script:WaitForChild("Hud"))(Font, root)
+
+RunService.RenderStepped:Connect(function()
+	-- NZ:P lays out on a 272-high virtual screen
+	local s = math.max(gui.AbsoluteSize.Y / 272, 0.1)
+	scale.Scale, root.Size = s, UDim2.fromScale(1 / s, 1 / s)
+	local active = workspace:GetAttribute("NZActive") == true and Players.LocalPlayer:GetAttribute("InMatch") == true
+	menu.Visible, hud.Visible = not active, active
+	if active then update() else updateMenu() end
+end)
+
+for _, core in { Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack } do
+	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, core, false)
+end
