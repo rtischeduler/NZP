@@ -1,0 +1,360 @@
+--!nonstrict
+-- NZP Roblox port: single server framework. GPL-2.0.
+-- Rules ported from nzp-team/quakec (c) NZ:P Team. Source: github.com/rtischeduler/NZP
+
+-- RULES START
+local Rules = {
+	START_POINTS = 500,
+	POINTS_HIT = 10, POINTS_KILL_TORSO = 60,
+	MAX_ALIVE = 24,
+	ROUND_DELAY = 10,
+	SWIPE_DAMAGE = 50,
+	COLT = { damage = 20, mag = 8, reserve = 80, fireDelay = 0.1, reload = 1.9 },
+}
+
+function Rules.zombieHealth(round)
+	if round <= 10 then return 50 + round * 100 end
+	return 1040 * 1.1 ^ (round - 10)
+end
+
+function Rules.zombieTotal(round, players)
+	local mult = math.max(round / 5, 1)
+	if round >= 10 then mult *= round * 0.15 end
+	local factor = players == 1 and 3 or (players - 1) * 6
+	local count = 24 + math.floor(factor * mult + 0.5)
+	local early = { 0.25, 0.30, 0.50, 0.70, 0.90 }
+	if early[round] then count = math.floor(count * early[round]) end
+	return count
+end
+
+function Rules.spawnDelay(round)
+	return math.max(2 * 0.95 ^ (round - 1), 0.08)
+end
+
+function Rules.barricadeCap(round)
+	return math.min(50 * round, 500)
+end
+-- RULES END
+
+local Players = game:GetService("Players")
+local PhysicsService = game:GetService("PhysicsService")
+local RunService = game:GetService("RunService")
+
+Players.CharacterAutoLoads = false
+PhysicsService:RegisterCollisionGroup("Zombie")
+PhysicsService:RegisterCollisionGroup("Blocker")
+PhysicsService:CollisionGroupSetCollidable("Zombie", "Blocker", false)
+PhysicsService:CollisionGroupSetCollidable("Zombie", "Zombie", false)
+
+local round = 0
+local data = {} -- [player] = state
+local zombies = {} -- [model] = state
+local windows = {}
+
+local function make(class, props)
+	local inst = Instance.new(class)
+	local parent = props.Parent
+	props.Parent = nil
+	for k, v in props do inst[k] = v end
+	inst.Parent = parent
+	return inst
+end
+
+-- Placeholder test map (original layout, not a CoD map)
+local map = make("Folder", { Name = "NZMap", Parent = workspace })
+local ORIGIN = Vector3.new(0, 50, 0)
+
+local function block(size, offset, color, extra)
+	local p = make("Part", { Size = size, Position = ORIGIN + offset, Color = color, Anchored = true })
+	for k, v in extra or {} do p[k] = v end
+	p.Parent = map
+	return p
+end
+
+local GREY, WOOD = Color3.fromRGB(90, 90, 95), Color3.fromRGB(110, 75, 45)
+block(Vector3.new(60, 1, 100), Vector3.new(0, -0.5, 0), Color3.fromRGB(60, 55, 50))
+for _, x in { -30, 30 } do block(Vector3.new(1, 14, 60), Vector3.new(x, 7, 0), GREY) end
+
+local function addWindow(side) -- side is -1 or 1 along Z
+	local z = 30 * side
+	for _, x in { -18, 18 } do block(Vector3.new(24, 14, 1), Vector3.new(x, 7, z), GREY) end
+	block(Vector3.new(12, 14, 1), Vector3.new(0, 7, z), GREY,
+		{ Transparency = 1, CollisionGroup = "Blocker", CanQuery = false })
+	local window = {
+		boards = {},
+		count = 6,
+		outside = ORIGIN + Vector3.new(0, 3, z + 3 * side),
+		inside = ORIGIN + Vector3.new(0, 3, z - 4 * side),
+		spawn = ORIGIN + Vector3.new(0, 3, z + 16 * side),
+	}
+	for i = 1, window.count do
+		window.boards[i] = block(Vector3.new(12, 0.8, 0.4), Vector3.new(0, i * 1.1, z), WOOD,
+			{ CanCollide = false, CanQuery = false })
+	end
+	local prompt = make("ProximityPrompt", {
+		ActionText = "Rebuild", ObjectText = "Barricade", HoldDuration = 1,
+		MaxActivationDistance = 9, RequiresLineOfSight = false, Parent = window.boards[3],
+	})
+	prompt.Triggered:Connect(function(player)
+		local d = data[player]
+		if not d or window.count >= 6 then return end
+		window.count += 1
+		window.boards[window.count].Transparency = 0
+		if d.barricade < Rules.barricadeCap(round) then
+			d.barricade += 10
+			d.points += 10
+		end
+	end)
+	table.insert(windows, window)
+end
+addWindow(-1)
+addWindow(1)
+
+-- HUD (built and updated from the server)
+local function buildHud(player)
+	local gui = make("ScreenGui", { Name = "NZHud", ResetOnSpawn = false, Parent = player:WaitForChild("PlayerGui") })
+	local label = make("TextLabel", {
+		Position = UDim2.new(0, 16, 1, -120), Size = UDim2.fromOffset(260, 100),
+		BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0,
+		Font = Enum.Font.GothamBold, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = gui,
+	})
+	make("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20),
+		BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), Text = "+", TextSize = 20, Parent = gui,
+	})
+	return label
+end
+
+local function damageZombie(model, amount, player)
+	local z = zombies[model]
+	if not z then return end
+	z.health -= amount
+	local d = data[player]
+	if z.health > 0 then
+		d.points += Rules.POINTS_HIT
+	else
+		d.points += Rules.POINTS_KILL_TORSO
+		zombies[model] = nil
+		model:Destroy()
+	end
+end
+
+local function reload(d)
+	if d.reloading or d.reserve <= 0 then return end
+	d.reloading = true
+	task.delay(Rules.COLT.reload, function()
+		local take = math.min(Rules.COLT.mag - d.ammo, d.reserve)
+		d.ammo += take
+		d.reserve -= take
+		d.reloading = false
+	end)
+end
+
+local function giveColt(player, character)
+	local tool = make("Tool", { Name = "M1911", CanBeDropped = false })
+	make("Part", { Name = "Handle", Size = Vector3.new(0.3, 0.6, 1.2), Color = Color3.new(0.1, 0.1, 0.1), Parent = tool })
+	tool.Activated:Connect(function()
+		local d = data[player]
+		local root = character:FindFirstChild("HumanoidRootPart")
+		if not d or not root or d.reloading or d.ammo <= 0 or os.clock() - d.lastShot < Rules.COLT.fireDelay then return end
+		d.lastShot = os.clock()
+		d.ammo -= 1
+		-- The server only knows yaw, so this base fires level (no headshots yet).
+		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if look.Magnitude > 0.01 then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { character }
+			params.CollisionGroup = "Zombie" -- passes through the invisible window blockers
+			local hit = workspace:Raycast(root.Position, look.Unit * 300, params)
+			local model = hit and hit.Instance:FindFirstAncestorOfClass("Model")
+			if model then damageZombie(model, Rules.COLT.damage, player) end
+		end
+		if d.ammo == 0 then reload(d) end
+	end)
+	tool.Parent = player:WaitForChild("Backpack")
+	local humanoid = character:WaitForChild("Humanoid")
+	task.defer(function() humanoid:EquipTool(tool) end)
+end
+
+local function spawnPlayer(player)
+	player:LoadCharacter()
+	local d, character = data[player], player.Character
+	if not d or not character then return end
+	local humanoid = character:WaitForChild("Humanoid")
+	local regen = character:FindFirstChild("Health")
+	if regen then regen:Destroy() end -- replaced by NZP regen below
+	character:PivotTo(CFrame.new(ORIGIN + Vector3.new(math.random(-8, 8), 4, 0)))
+	d.ammo, d.reserve, d.reloading = Rules.COLT.mag, Rules.COLT.reserve, false
+	d.regenAt, d.wasLow = 0, false
+	d.lastHealth = humanoid.Health
+	humanoid.HealthChanged:Connect(function(health)
+		if health < d.lastHealth then
+			local low = health / humanoid.MaxHealth <= 0.2
+			d.wasLow = d.wasLow or low
+			d.regenAt = os.clock() + (low and 5 or 2.4)
+		end
+		d.lastHealth = health
+	end)
+	giveColt(player, character)
+end
+
+local function isAlive(player)
+	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return h ~= nil and h.Health > 0
+end
+
+local function onPlayer(player)
+	if data[player] then return end
+	data[player] = { points = Rules.START_POINTS, barricade = 0, lastShot = 0 }
+	player.CameraMode = Enum.CameraMode.LockFirstPerson
+	data[player].label = buildHud(player)
+	spawnPlayer(player)
+end
+Players.PlayerAdded:Connect(onPlayer)
+Players.PlayerRemoving:Connect(function(player) data[player] = nil end)
+for _, player in Players:GetPlayers() do task.spawn(onPlayer, player) end
+
+-- Zombies
+local function spawnZombie()
+	local window = windows[math.random(#windows)]
+	local model = make("Model", { Name = "Zombie" })
+	local function limb(name, size, offset)
+		return make("Part", { Name = name, Size = size, CFrame = CFrame.new(window.spawn + offset),
+			Color = Color3.fromRGB(80, 110, 70), CollisionGroup = "Zombie", Parent = model })
+	end
+	local root = limb("HumanoidRootPart", Vector3.new(2, 2, 1), Vector3.zero)
+	local head = limb("Head", Vector3.new(1.2, 1.2, 1.2), Vector3.new(0, 1.6, 0))
+	make("WeldConstraint", { Part0 = root, Part1 = head, Parent = root })
+	local humanoid = make("Humanoid", { HipHeight = 2, RequiresNeck = false, BreakJointsOnDeath = false,
+		WalkSpeed = math.min(5 + round, 16), Parent = model })
+	model.PrimaryPart = root
+	model.Parent = map
+	root:SetNetworkOwner(nil)
+	zombies[model] = { root = root, humanoid = humanoid, window = window, health = Rules.zombieHealth(round),
+		stage = "approach", nextAct = 0 }
+end
+
+local function nearestPlayer(position)
+	local best, bestDist
+	for player in data do
+		if isAlive(player) then
+			local root = player.Character:FindFirstChild("HumanoidRootPart")
+			local dist = root and (root.Position - position).Magnitude
+			if dist and (not bestDist or dist < bestDist) then best, bestDist = player, dist end
+		end
+	end
+	return best, bestDist
+end
+
+local function thinkZombie(z, now)
+	if z.stage == "approach" then
+		z.humanoid:MoveTo(z.window.outside)
+		if (z.root.Position - z.window.outside).Magnitude < 3 then z.stage = "tear" end
+	elseif z.stage == "tear" then
+		if z.window.count == 0 then
+			z.stage = "enter"
+		elseif now >= z.nextAct then
+			z.nextAct = now + 1.5
+			z.window.boards[z.window.count].Transparency = 1
+			z.window.count -= 1
+		end
+	elseif z.stage == "enter" then
+		z.humanoid:MoveTo(z.window.inside)
+		if (z.root.Position - z.window.inside).Magnitude < 3 then z.stage = "chase" end
+	else
+		local player, dist = nearestPlayer(z.root.Position)
+		if not player then return end
+		z.humanoid:MoveTo(player.Character.HumanoidRootPart.Position)
+		if dist < 4.5 and now >= z.nextAct then
+			z.nextAct = now + 1.2
+			player.Character.Humanoid:TakeDamage(Rules.SWIPE_DAMAGE)
+		end
+	end
+end
+
+local thinkAccum = 0
+RunService.Heartbeat:Connect(function(dt)
+	local now = os.clock()
+	for player, d in data do
+		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 and d.regenAt and now > d.regenAt and h.Health < h.MaxHealth then
+			h.Health = math.min(h.MaxHealth, h.Health + (d.wasLow and 120 or 300) * dt)
+			if h.Health >= h.MaxHealth then d.wasLow = false end
+		end
+		if d.label then
+			d.label.Text = `Round {round}\nPoints {d.points}\n{d.reloading and "Reloading" or `{d.ammo or 0} / {d.reserve or 0}`}`
+		end
+	end
+	thinkAccum += dt
+	if thinkAccum < 0.2 then return end
+	thinkAccum = 0
+	for model, z in zombies do
+		if model.Parent and z.humanoid.Health > 0 then
+			thinkZombie(z, now)
+		else
+			zombies[model] = nil -- fell out of the map or was removed
+			model:Destroy()
+		end
+	end
+end)
+
+-- Round loop
+local function anyAlive()
+	for player in data do
+		if isAlive(player) then return true end
+	end
+	return false
+end
+
+local function aliveZombies()
+	local n = 0
+	for _ in zombies do n += 1 end
+	return n
+end
+
+local function playGame()
+	round = 0
+	for player, d in data do
+		d.points = Rules.START_POINTS
+		task.spawn(spawnPlayer, player)
+	end
+	for _, w in windows do
+		w.count = 6
+		for _, b in w.boards do b.Transparency = 0 end
+	end
+	task.wait(3)
+	while anyAlive() do
+		round += 1
+		for player, d in data do
+			d.barricade = 0
+			if isAlive(player) then
+				player.Character.Humanoid.Health = 100
+			elseif round > 1 then
+				task.spawn(spawnPlayer, player)
+			end
+		end
+		task.wait(2)
+		local left = Rules.zombieTotal(round, math.max(#Players:GetPlayers(), 1))
+		while anyAlive() and (left > 0 or aliveZombies() > 0) do
+			if left > 0 and aliveZombies() < Rules.MAX_ALIVE then
+				spawnZombie()
+				left -= 1
+			end
+			task.wait(Rules.spawnDelay(round))
+		end
+		if anyAlive() then task.wait(Rules.ROUND_DELAY) end
+	end
+	for model in zombies do model:Destroy() end
+	table.clear(zombies)
+end
+
+while true do
+	if next(data) then
+		playGame()
+		task.wait(10)
+	else
+		task.wait(1)
+	end
+end
