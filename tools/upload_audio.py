@@ -16,7 +16,21 @@ def call(url, data=None, headers=None):
         raise RuntimeError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:500]}")
 
 def creator(universe):
+    """Repo variable first, then Open Cloud, then the public games list."""
+    for var, key in (("ROBLOX_CREATOR_USER_ID", "userId"), ("ROBLOX_CREATOR_GROUP_ID", "groupId")):
+        if os.environ.get(var):
+            return {key: os.environ[var]}
+    try:
+        u = call(f"https://apis.roblox.com/cloud/v2/universes/{universe}",
+                 headers={"x-api-key": os.environ.get("ROBLOX_API_KEY", "")})
+        for field, key in (("user", "userId"), ("group", "groupId")):
+            if u.get(field):
+                return {key: u[field].split("/")[-1]}
+    except Exception as e:
+        print("Open Cloud universe lookup failed: " + " ".join(str(e).split()))
     c = call(f"https://games.roblox.com/v1/games?universeIds={universe}")["data"][0]["creator"]
+    if not c.get("id") or c.get("type") not in ("User", "Group"):
+        raise RuntimeError("cannot find the game owner: set the ROBLOX_CREATOR_USER_ID or ROBLOX_CREATOR_GROUP_ID repo variable")
     return {("groupId" if c["type"] == "Group" else "userId"): str(c["id"])}
 
 def start(path, name, owner):
