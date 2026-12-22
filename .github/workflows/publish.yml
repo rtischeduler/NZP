@@ -1,0 +1,198 @@
+name: Publish Edited Scripts
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show what would change, do NOT publish"
+        type: boolean
+        default: true
+      version_type:
+        description: "Published = live, Saved = saved version only"
+        type: choice
+        options: [Published, Saved]
+        default: Published
+      universe_id:
+        description: "Roblox Universe ID"
+        required: false
+        default: "10169054221"
+        type: string
+      place_id:
+        description: "Optional place ID; skips the universe lookup"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-edited-scripts
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            EditedScripts
+            tools
+
+      - name: Resolve universe ID -> root place ID
+        id: place
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          UNIVERSE_ID: ${{ inputs.universe_id || vars.ROBLOX_UNIVERSE_ID || '10169054221' }}
+          PLACE_ID_OVERRIDE: ${{ inputs.place_id || vars.ROBLOX_PLACE_ID }}
+        run: |
+          set -uo pipefail
+          PLACE_ID="${PLACE_ID_OVERRIDE:-}"
+          if [ -z "$PLACE_ID" ]; then
+            PLACE_ID=$(curl -fsS -H "x-api-key: $ROBLOX_API_KEY" \
+              "https://apis.roblox.com/cloud/v2/universes/$UNIVERSE_ID" 2>/dev/null \
+              | jq -r '.rootPlace // empty' | sed 's#.*/places/##') || PLACE_ID=""
+          fi
+          if ! [[ "$PLACE_ID" =~ ^[0-9]+$ ]]; then
+            PLACE_ID=$(curl -fsS "https://games.roblox.com/v1/games?universeIds=$UNIVERSE_ID" 2>/dev/null \
+              | jq -r '.data[0].rootPlaceId // empty') || PLACE_ID=""
+          fi
+          if ! [[ "$PLACE_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Could not resolve a place for universe $UNIVERSE_ID. Set the ROBLOX_PLACE_ID repo variable (or place_id input)."
+            exit 1
+          fi
+          echo "Using universe $UNIVERSE_ID place $PLACE_ID"
+          echo "place_id=$PLACE_ID" >> "$GITHUB_OUTPUT"
+          echo "universe_id=$UNIVERSE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download current place
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          PLACE_ID: ${{ steps.place.outputs.place_id }}
+        run: |
+          set -euo pipefail
+          CODE=$(curl -sS -o delivery.json -w '%{http_code}' -H "x-api-key: $ROBLOX_API_KEY" \
+            "https://apis.roblox.com/asset-delivery-api/v1/assetId/$PLACE_ID")
+          if [ "$CODE" != "200" ]; then
+            cat delivery.json; echo
+            echo "::error::Download failed (HTTP $CODE). The API key needs asset read access to this place."
+            exit 1
+          fi
+          LOCATION=$(jq -r '.location' delivery.json)
+          if [ -z "$LOCATION" ] || [ "$LOCATION" = "null" ]; then
+            echo "::error::Asset delivery returned no download location"
+            exit 1
+          fi
+          ok=0
+          for attempt in 1 2 3; do
+            curl -fsSL --compressed "$LOCATION" -o place.rbxl || true
+            if [ "$(head -c 2 place.rbxl | od -An -tx1 | tr -d ' \n')" = "1f8b" ]; then
+              mv place.rbxl place.gz && gunzip -c place.gz > place.rbxl && rm place.gz
+            fi
+            if head -c 7 place.rbxl | grep -aq '<roblox'; then ok=1; break; fi
+            sleep $((attempt * 5))
+          done
+          [ "$ok" = "1" ] || { echo "::error::Downloaded file is not a Roblox place file"; exit 1; }
+          ls -l place.rbxl
+
+      - name: Install Lune
+        run: |
+          set -euo pipefail
+          URL=$(curl -fsS -H "Authorization: Bearer ${{ github.token }}" \
+            "https://api.github.com/repos/lune-org/lune/releases/latest" \
+            | jq -r '.assets[].browser_download_url' \
+            | grep -i linux | grep -i x86_64 | grep '\.zip$' | head -n1)
+          [ -n "$URL" ] || { echo "::error::No Lune linux x86_64 asset found"; exit 1; }
+          curl -fsSL -o lune.zip "$URL"
+          unzip -q lune.zip -d "$RUNNER_TEMP/lune"
+          chmod +x "$RUNNER_TEMP/lune/lune"
+          echo "$RUNNER_TEMP/lune" >> "$GITHUB_PATH"
+
+      - name: Build file list
+        run: |
+          set -euo pipefail
+          mkdir -p EditedScripts
+          (cd EditedScripts && find . -name '*.lua' | sed 's|^\./||' | sort) > manifest.txt
+          echo "Files to apply: $(grep -c . manifest.txt || true)"
+
+      - name: Edit scripts in place (only Source)
+        id: apply
+        run: |
+          set +e
+          lune run tools/apply_edited_scripts place.rbxl edited.rbxl report.md EditedScripts manifest.txt
+          CODE=$?
+          set -e
+          [ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY"
+          [ -f report.md.result ] && cat report.md.result >> "$GITHUB_OUTPUT"
+          exit $CODE
+
+      - name: Dry run result
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo "Dry run - nothing published. Re-run with dry_run unchecked to publish."
+
+      - name: Back up original place
+        if: ${{ !inputs.dry_run && steps.apply.outputs.changed != '0' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-place-backup
+          path: place.rbxl
+          retention-days: 30
+
+      - name: Publish place
+        id: publish
+        if: ${{ !inputs.dry_run && steps.apply.outputs.changed != '0' }}
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          PLACE_ID: ${{ steps.place.outputs.place_id }}
+          UNIVERSE_ID: ${{ steps.place.outputs.universe_id }}
+          VERSION_TYPE: ${{ inputs.version_type }}
+        run: |
+          set -euo pipefail
+          MAX_ATTEMPTS=10
+          DELAY=60
+          CODE=000
+          for attempt in $(seq 1 $MAX_ATTEMPTS); do
+            CODE=$(curl -sS -o resp.json -w '%{http_code}' -X POST \
+              "https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=$VERSION_TYPE" \
+              -H "x-api-key: $ROBLOX_API_KEY" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary @edited.rbxl) || CODE=000
+            echo "Attempt $attempt/$MAX_ATTEMPTS: HTTP $CODE"
+            cat resp.json 2>/dev/null; echo
+            case "$CODE" in
+              200) break ;;
+              409|429|000|5??) sleep $DELAY ;;
+              *) break ;;
+            esac
+          done
+          if [ "$CODE" != "200" ]; then
+            echo "::error::Publish failed with HTTP $CODE (401/403 means the key needs universe-places:write)"
+            exit 1
+          fi
+          echo "Published ($VERSION_TYPE): $(cat resp.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clear published scripts from EditedScripts
+        if: ${{ !inputs.dry_run && steps.publish.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while IFS= read -r f; do
+            [ -n "$f" ] && git rm -q --ignore-unmatch -- "EditedScripts/$f"
+          done < manifest.txt
+          mkdir -p EditedScripts
+          touch EditedScripts/.gitkeep
+          git add EditedScripts/.gitkeep
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -q -m "Clear EditedScripts after publish"
+          for attempt in 1 2 3 4 5; do
+            if git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
