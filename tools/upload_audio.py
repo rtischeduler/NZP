@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uploads audio/*.wav to Roblox once each; ids are remembered in audio/ids.json."""
+"""Uploads audio/*.wav and *.mp3 to Roblox once each; ids are remembered in audio/ids.json."""
 import glob, json, os, sys, time, urllib.request, uuid
 
 API = "https://apis.roblox.com/assets/v1/"
@@ -35,12 +35,12 @@ def creator(universe):
 
 def start(path, name, owner):
     meta = {"assetType": "Audio", "displayName": "NZP " + name,
-            "description": "NZ:P menu sound (c) NZ:P Team, CC BY-SA 4.0. github.com/nzp-team/assets",
+            "description": "NZ:P menu audio (c) NZ:P Team, CC BY-SA 4.0. github.com/nzp-team/assets",
             "creationContext": {"creator": owner}}
     b = uuid.uuid4().hex
     body = (f'--{b}\r\nContent-Disposition: form-data; name="request"\r\n\r\n{json.dumps(meta)}\r\n'
-            f'--{b}\r\nContent-Disposition: form-data; name="fileContent"; filename="{name}.wav"\r\n'
-            'Content-Type: audio/wav\r\n\r\n').encode() + open(path, "rb").read() + f"\r\n--{b}--\r\n".encode()
+            f'--{b}\r\nContent-Disposition: form-data; name="fileContent"; filename="{os.path.basename(path)}"\r\n'
+            f'Content-Type: audio/{"mpeg" if path.endswith(".mp3") else "wav"}\r\n\r\n').encode() + open(path, "rb").read() + f"\r\n--{b}--\r\n".encode()
     return call(API + "assets", body, {"Content-Type": "multipart/form-data; boundary=" + b})["path"]
 
 def main(universe):
@@ -48,8 +48,8 @@ def main(universe):
     def save():
         json.dump(ids, open(IDS, "w"), indent=1, sort_keys=True)
     owner, failed = None, False
-    for path in sorted(glob.glob("audio/*.wav")):
-        name = os.path.basename(path)[:-4]
+    for path in sorted(glob.glob("audio/*.wav") + glob.glob("audio/*.mp3")):
+        name = os.path.splitext(os.path.basename(path))[0]
         entry = ids.get(name, {})
         if "id" in entry:
             continue
