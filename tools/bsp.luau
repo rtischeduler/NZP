@@ -5,6 +5,31 @@ local CELL, SCALE, THICK, LIFT = 16, 1 / 13, 0.2, 500 -- quake units per cell, s
 local STEP = 24 -- colour rounding, so neighbouring pixels merge
 local V3 = roblox.Vector3.new
 
+local ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local function base64(s)
+	local out = {}
+	for i = 1, #s, 3 do
+		local a, b, c = s:byte(i, i + 2)
+		local n = a * 65536 + (b or 0) * 256 + (c or 0)
+		for k = 1, 4 do
+			local j = n // 64 ^ (4 - k) % 64 + 1
+			out[#out + 1] = if (k == 3 and not b) or (k == 4 and not c) then "=" else ABC:sub(j, j)
+		end
+	end
+	return table.concat(out)
+end
+
+-- long data is split across StringValues, each under the property size limit
+local function store(parent, prefix, data)
+	local text = base64(data)
+	for i = 0, (#text - 1) // 160000 do
+		local value = roblox.Instance.new("StringValue")
+		value.Name = prefix .. i
+		value.Value = text:sub(i * 160000 + 1, (i + 1) * 160000)
+		value.Parent = parent
+	end
+end
+
 function bsp.toRoblox(x, y, z) return V3(x * SCALE, z * SCALE + LIFT, -y * SCALE) end
 
 -- grid[y][x] = color or nil; returns rectangles {x, y, w, h, color}
@@ -85,6 +110,8 @@ function bsp.convert(data, mapName)
 	local geometry = folder("Geometry")
 	local parts = 0
 
+	local meshes = {} -- texture index -> packed triangles (x, y, z, u, v per corner)
+
 	local function face(index, offset, solid)
 		local o = faces + index * 20
 		local tio = texinfo + u16(o + 10) * 40
@@ -106,6 +133,22 @@ function bsp.convert(data, mapName)
 			local a, c = dot(p, u), dot(p, v)
 			table.insert(poly, { a, c })
 			minu, minv, maxu, maxv = math.min(minu, a), math.min(minv, c), math.max(maxu, a), math.max(maxv, c)
+		end
+		local corners = {}
+		for k, q in poly do
+			local p = add(add(origin, u, q[1]), v, q[2])
+			local at = bsp.toRoblox(p[1] + offset[1], p[2] + offset[2], p[3] + offset[3])
+			corners[k] = { at, (dot(p, s) + so) / tex.w, (dot(p, t) + to) / tex.h }
+		end
+		local ti = i32(tio + 32)
+		meshes[ti] = meshes[ti] or {}
+		local normal = V3(n[1], n[3], -n[2])
+		for k = 2, #corners - 1 do
+			local a, c, e = corners[1], corners[k], corners[k + 1]
+			if (c[1] - a[1]):Cross(e[1] - a[1]):Dot(normal) < 0 then c, e = e, c end -- face outwards
+			for _, q in { a, c, e } do
+				table.insert(meshes[ti], string.pack("<fffff", q[1].X, q[1].Y, q[1].Z, q[2], q[3]))
+			end
 		end
 		local function inside(a, c)
 			local sign = 0
@@ -183,6 +226,25 @@ function bsp.convert(data, mapName)
 			local yaw = tonumber(e.angle) or tonumber((e.angles or ""):match("%S+%s+(%S+)")) or 0
 			m.CFrame = roblox.CFrame.new(bsp.toRoblox(pos[1], pos[2], pos[3])) * roblox.CFrame.Angles(0, math.rad(yaw - 90), 0)
 			m.Parent = markers[kinds[e.classname]]
+		end
+	end
+	local render = folder("Render")
+	for i, corners in meshes do
+		local tex = textures[i]
+		local set = roblox.Instance.new("Folder")
+		set.Name = tex.name
+		set:SetAttribute("Width", tex.w)
+		set:SetAttribute("Height", tex.h)
+		set:SetAttribute("Cut", tex.cut)
+		set.Parent = render
+		-- 256 colour palette followed by one index per pixel, straight from the BSP
+		store(set, "Pixels", buffer.readstring(b, tex.palette, 768) .. buffer.readstring(b, tex.pixels, tex.w * tex.h))
+		local perMesh = 15000 -- corners, 5000 triangles
+		for c = 0, (#corners - 1) // perMesh do
+			local chunk = roblox.Instance.new("Folder")
+			chunk.Name = "Mesh" .. c
+			chunk.Parent = set
+			store(chunk, "Data", table.concat(corners, "", c * perMesh + 1, math.min((c + 1) * perMesh, #corners)))
 		end
 	end
 	return root, parts
