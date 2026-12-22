@@ -1,7 +1,7 @@
 -- unit tests for the pure rules block: lune run tests/rules_test
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
-local rel = "ServerScriptService/NZP.server.lua"
+local rel = "ServerScriptService/NZP/Rules.lua"
 local path = fs.isFile("EditedScripts/" .. rel) and "EditedScripts/" .. rel or "scripts/" .. rel
 local block = fs.readFile(path):match("%-%- RULES START(.-)%-%- RULES END")
 local R = luau.load(block .. "\nreturn Rules")()

@@ -8,7 +8,15 @@ local input, output, report, dir, manifest = table.unpack(process.args)
 local game = roblox.deserializePlace(fs.readFile(input))
 local lines, changed = { "# Edited scripts" }, 0
 
-for path in fs.readFile(manifest):gmatch("[^\r\n]+") do
+-- parents before children, so modules can sit under a script created in the same run
+local paths = {}
+for path in fs.readFile(manifest):gmatch("[^\r\n]+") do table.insert(paths, path) end
+table.sort(paths, function(a, b)
+	local da, db = #a:split("/"), #b:split("/")
+	if da ~= db then return da < db end
+	return a < b
+end)
+for _, path in paths do
 	local parts = path:split("/")
 	local file = table.remove(parts)
 	local name, class = file:match("^(.+)%.server%.lua$"), "Script"

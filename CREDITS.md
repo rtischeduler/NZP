@@ -2,7 +2,7 @@
 Unofficial Roblox port of Nazi Zombies: Portable (NZ:P). Not affiliated with or endorsed by
 the NZ:P Team, Activision or Roblox.
 
-- Game rules and HUD layout: ported from NZ:P QuakeC (c) NZ:P Team,
+- Game rules, menu layout and HUD layout: ported from NZ:P QuakeC (c) NZ:P Team,
   https://github.com/nzp-team/quakec, GNU GPL v2 or later (see LICENSE). Modified for Roblox.
 - Score plate: gfx/hud/default/score/moneyback.tga (c) NZ:P Team, CC BY-SA 4.0,
   https://creativecommons.org/licenses/by-sa/4.0/ . Modified: converted to pixel data.
