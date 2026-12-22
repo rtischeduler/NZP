@@ -60,7 +60,7 @@ def main(universe):
             print(f"{name}: rbxassetid://{ids[name]['id']}")
         except Exception as e:
             failed = True
-            print(f"::error::{name}: {e}")
+            print(f"::error::{name}: " + " ".join(str(e).split()))
     sys.exit(1 if failed else 0)
 
 if __name__ == "__main__":
