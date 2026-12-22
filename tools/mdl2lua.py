@@ -70,6 +70,14 @@ def main(root):
         for i, src in enumerate(out):
             name = os.path.basename(path)[:-4] + (f"_{i + 1}" if i else "")
             open(f"{OUT}/Models/{name}.lua", "w").write(src)
+        for skin in sorted(glob.glob(path + "_[1-9].pcx")):
+            img = Image.open(skin).convert("RGB")
+            pal = img.quantize(256, dither=Image.Dither.NONE)
+            b64 = lambda b: base64.b64encode(b).decode()
+            src = (f'return {{ w = {img.width}, h = {img.height},\npalette = "{b64(bytes(pal.getpalette()[:768]).ljust(768, bytes(1)))}",\n'
+                   f'pixels = "{b64(pal.tobytes())}" }}\n')
+            if len(src) < 199000:
+                open(f"{OUT}/Models/{os.path.basename(path)[:-4]}_skin{skin[-5]}.lua", "w").write(src)
         done += 1
     open(OUT + "/Models.lua", "w").write("-- Weapon model data (c) NZ:P Team, CC BY-SA 4.0; converted from .mdl/.pcx.\nreturn {}\n")
     print("converted", done)
