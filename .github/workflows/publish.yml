@@ -39,6 +39,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }} # latest branch, so ids saved by the previous run are seen
           sparse-checkout: |
             EditedScripts
             tools
@@ -80,16 +81,23 @@ jobs:
           ROBLOX_CREATOR_USER_ID: ${{ vars.ROBLOX_CREATOR_USER_ID }}
           ROBLOX_CREATOR_GROUP_ID: ${{ vars.ROBLOX_CREATOR_GROUP_ID }}
         run: |
-          status=0
-          python3 tools/upload_audio.py "$UNIVERSE_ID" || status=$?
+          python3 tools/upload_audio.py "$UNIVERSE_ID"
+
+      # separate step so the record is saved even if uploading failed or was cancelled
+      - name: Save uploaded sound list
+        if: ${{ always() && !inputs.dry_run }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audio/ids.json
+          for f in audio/ids.json audio/uploaded.txt; do [ -f "$f" ] && git add "$f"; done
           if ! git diff --cached --quiet; then
             git commit -q -m "Save uploaded sound ids"
-            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
+            for attempt in 1 2 3 4 5; do
+              git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+              sleep 5
+            done
+            exit 1
           fi
-          exit $status
 
       - name: Download current place
         env:

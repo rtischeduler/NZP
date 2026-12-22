@@ -4,6 +4,7 @@ import glob, json, os, sys, time, urllib.request, uuid
 
 API = "https://apis.roblox.com/assets/v1/"
 IDS = "audio/ids.json"
+TXT = "audio/uploaded.txt"  # "name id" per line; anything listed is never uploaded again
 
 def call(url, data=None, headers=None):
     h = dict(headers or {})
@@ -44,9 +45,16 @@ def start(path, name, owner):
     return call(API + "assets", body, {"Content-Type": "multipart/form-data; boundary=" + b})["path"]
 
 def main(universe):
-    ids = json.load(open(IDS))
+    ids = json.load(open(IDS)) if os.path.exists(IDS) else {}
+    if os.path.exists(TXT):
+        for line in open(TXT):
+            parts = line.split()
+            if len(parts) == 2 and parts[1].isdigit():
+                ids[parts[0]] = {"id": int(parts[1])}
     def save():
         json.dump(ids, open(IDS, "w"), indent=1, sort_keys=True)
+        with open(TXT, "w") as f:
+            f.writelines(f"{n} {e['id']}\n" for n, e in sorted(ids.items()) if "id" in e)
     owner, failed = None, False
     for path in sorted(glob.glob("audio/*.wav") + glob.glob("audio/*.mp3")):
         name = os.path.splitext(os.path.basename(path))[0]
@@ -75,6 +83,7 @@ def main(universe):
         except Exception as e:
             failed = True
             print(f"::error::{name}: " + " ".join(str(e).split()))
+    save()  # keeps the txt complete even when nothing new was uploaded
     sys.exit(1 if failed else 0)
 
 if __name__ == "__main__":
