@@ -3,6 +3,7 @@ local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local process = require("@lune/process")
 local bsp = require("./bsp")
+local serde = require("@lune/serde")
 
 local input, output, report, dir, manifest = table.unpack(process.args)
 local game = roblox.deserializePlace(fs.readFile(input))
@@ -68,6 +69,32 @@ if old or #files > 0 then
 		table.insert(lines, `- map {f}: {parts} parts`)
 	end
 	changed += 1
+end
+
+-- audio/ids.json -> ReplicatedStorage.NZSounds (Sound objects, no scripts)
+if fs.isFile("audio/ids.json") then
+	local replicated = game:GetService("ReplicatedStorage")
+	local folder = replicated:FindFirstChild("NZSounds")
+	for name, entry in serde.decode("json", fs.readFile("audio/ids.json")) do
+		if not entry.id then continue end
+		if not folder then
+			folder = roblox.Instance.new("Folder")
+			folder.Name = "NZSounds"
+			folder.Parent = replicated
+		end
+		local sound = folder:FindFirstChild(name)
+		if not sound then
+			sound = roblox.Instance.new("Sound")
+			sound.Name = name
+			sound.Parent = folder
+		end
+		local id = string.format("rbxassetid://%d", entry.id)
+		if sound.SoundId ~= id then
+			sound.SoundId = id
+			changed += 1
+			table.insert(lines, `- sound {name}: {id}`)
+		end
+	end
 end
 
 fs.writeFile(output, roblox.serializePlace(game))

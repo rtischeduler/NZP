@@ -3,7 +3,7 @@ name: Publish Edited Scripts
 on:
   push:
     branches: [main]
-    paths: ["EditedScripts/**", "maps/**", "tools/**"]
+    paths: ["EditedScripts/**", "maps/**", "tools/**", "audio/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -43,6 +43,7 @@ jobs:
             EditedScripts
             tools
             maps
+            audio
 
       - name: Resolve universe ID -> root place ID
         id: place
@@ -69,6 +70,24 @@ jobs:
           echo "Using universe $UNIVERSE_ID place $PLACE_ID"
           echo "place_id=$PLACE_ID" >> "$GITHUB_OUTPUT"
           echo "universe_id=$UNIVERSE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Upload new sounds
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          UNIVERSE_ID: ${{ steps.place.outputs.universe_id }}
+        run: |
+          status=0
+          python3 tools/upload_audio.py "$UNIVERSE_ID" || status=$?
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/ids.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Save uploaded sound ids"
+            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          exit $status
 
       - name: Download current place
         env:
