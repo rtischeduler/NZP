@@ -21,15 +21,16 @@ def convert(path):
         embedded = embedded or d[o:o + w * ht]; o += n * w * ht
     st = [struct.unpack_from("<3i", d, o + 12 * i) for i in range(nv)]; o += 12 * nv
     tris = [struct.unpack_from("<4i", d, o + 16 * i) for i in range(nt)]; o += 16 * nt
-    group = struct.unpack_from("<i", d, o)[0]; o += 4
-    if group:
-        n = struct.unpack_from("<i", d, o)[0]; o += 12 + 4 * n
-    o += 24  # frame bounds and name
-    # Quake (forward, left, up) -> Roblox (right, up, back), still in Quake units
-    verts = b""
-    for i in range(nv):
-        x, y, z = (d[o + 4 * i + k] * scale[k] + origin[k] for k in range(3))
-        verts += struct.pack("<3f", -y, z, -x)
+    verts, frames = b"", 0
+    for _ in range(h[17]):
+        group = struct.unpack_from("<i", d, o)[0]; o += 4
+        n = 1
+        if group:
+            n = struct.unpack_from("<i", d, o)[0]; o += 12 + 4 * n
+        for _ in range(n):
+            o += 24  # frame bounds and name
+            verts += b"".join(d[o + 4 * i:o + 4 * i + 3] for i in range(nv)); o += 4 * nv
+            frames += 1
     corners = b""
     for front, *idx in tris:
         for i in (idx[0], idx[2], idx[1]):  # Quake is clockwise, Roblox is not
@@ -46,8 +47,13 @@ def convert(path):
         img = img.convert("RGBA")
     b64 = lambda b: base64.b64encode(b).decode()
     pal = img.convert("RGB").quantize(256, dither=Image.Dither.NONE)
-    return (f'return {{ w = {img.width}, h = {img.height},\nverts = "{b64(verts)}",\ncorners = "{b64(corners)}",\n'
+    text = b64(verts)
+    chunks = [text[i:i + 100000] for i in range(0, len(text), 100000)]
+    head = (f'return {{ w = {img.width}, h = {img.height}, frames = {frames}, more = {len(chunks) - 1},\n'
+            f'scale = {{ {", ".join(map(repr, scale))} }}, origin = {{ {", ".join(map(repr, origin))} }},\n'
+            f'verts = "{chunks[0]}",\ncorners = "{b64(corners)}",\n'
             f'palette = "{b64(bytes(pal.getpalette()[:768]).ljust(768, bytes(1)))}",\npixels = "{b64(pal.tobytes())}" }}\n')
+    return [head] + [f'return "{c}"\n' for c in chunks[1:]]
 
 def main(root):
     os.makedirs(OUT + "/Models", exist_ok=True)
@@ -56,12 +62,14 @@ def main(root):
         if os.path.basename(os.path.dirname(path)) in SKIP:
             continue
         try:
-            src = convert(path)
-            assert len(src) < 199000, "over the script size limit"
+            out = convert(path)
+            assert max(map(len, out)) < 199000, "over the script size limit"
         except Exception as e:
             print("skipped", os.path.basename(path), e)
             continue
-        open(f"{OUT}/Models/{os.path.basename(path)[:-4]}.lua", "w").write(src)
+        for i, src in enumerate(out):
+            name = os.path.basename(path)[:-4] + (f"_{i + 1}" if i else "")
+            open(f"{OUT}/Models/{name}.lua", "w").write(src)
         done += 1
     open(OUT + "/Models.lua", "w").write("-- Weapon model data (c) NZ:P Team, CC BY-SA 4.0; converted from .mdl/.pcx.\nreturn {}\n")
     print("converted", done)
