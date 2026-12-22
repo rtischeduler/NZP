@@ -35,7 +35,7 @@ def creator(universe):
 
 def start(path, name, owner):
     meta = {"assetType": "Audio", "displayName": "NZP " + name,
-            "description": "NZ:P menu audio (c) NZ:P Team, CC BY-SA 4.0. github.com/nzp-team/assets",
+            "description": "NZ:P audio (c) NZ:P Team, CC BY-SA 4.0. github.com/nzp-team/assets",
             "creationContext": {"creator": owner}}
     b = uuid.uuid4().hex
     body = (f'--{b}\r\nContent-Disposition: form-data; name="request"\r\n\r\n{json.dumps(meta)}\r\n'

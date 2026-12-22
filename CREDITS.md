@@ -23,4 +23,8 @@ the NZ:P Team, Activision or Roblox.
 - Map nzp_warehouse (geometry, textures, spawns): (c) NZ:P Team, https://github.com/nzp-team/assets,
   CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Modified: converted to Roblox data.
 
+- Game sounds (audio/: zombie, player, Colt, barricade and round sounds): common/sounds (c) NZ:P Team,
+  https://github.com/nzp-team/assets, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ .
+  Modified: renamed.
+
 Source code of this port: https://github.com/rtischeduler/NZP

@@ -97,6 +97,28 @@ if fs.isFile("audio/ids.json") then
 	end
 end
 
+-- ServerScriptService.NZP.SoundIds: every uploaded sound and its asset id
+local nzp = game:GetService("ServerScriptService"):FindFirstChild("NZP")
+if nzp and fs.isFile("audio/ids.json") then
+	local rows = {}
+	for name, entry in serde.decode("json", fs.readFile("audio/ids.json")) do
+		if entry.id then table.insert(rows, string.format("\t[%q] = %d,\n", name, entry.id)) end
+	end
+	table.sort(rows)
+	local source = "-- Generated from audio/ids.json on publish. NZ:P audio (c) NZ:P Team, CC BY-SA 4.0.\nreturn {\n" .. table.concat(rows) .. "}\n"
+	local module = nzp:FindFirstChild("SoundIds")
+	if not module then
+		module = roblox.Instance.new("ModuleScript")
+		module.Name = "SoundIds"
+		module.Parent = nzp
+	end
+	if module.Source ~= source then
+		module.Source = source
+		changed += 1
+		table.insert(lines, `- SoundIds: {#rows} sounds`)
+	end
+end
+
 fs.writeFile(output, roblox.serializePlace(game))
 fs.writeFile(report, table.concat(lines, "\n") .. "\n")
 fs.writeFile(report .. ".result", `changed={changed}\n`)
