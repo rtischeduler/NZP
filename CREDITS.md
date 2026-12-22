@@ -12,6 +12,8 @@ the NZ:P Team, Activision or Roblox.
 - Menu music: common/tracks/tensioned_by_the_damned.mp3 (c) NZ:P Team,
   https://github.com/nzp-team/assets, CC BY-SA 4.0,
   https://creativecommons.org/licenses/by-sa/4.0/ . Modified: split into two files.
+- Weapon models and skins: common/models/weapons (c) NZ:P Team,
+  https://github.com/nzp-team/assets, CC BY-SA 4.0. Modified: converted to text data.
 - HUD font: VT323, Copyright 2011 The VT323 Project Authors, SIL Open Font License 1.1.
   Modified: rasterised to pixel data.
 
