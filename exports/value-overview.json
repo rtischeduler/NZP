@@ -1,10 +1,1127 @@
 [
   {
+    "class": "BoolValue",
+    "count": 38,
+    "names": [
+      "Double Trouble",
+      "Firenado",
+      "Deadnado",
+      "Normal",
+      "Sharknado",
+      "Toastnado"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes"
+  },
+  {
+    "class": "NumberValue",
+    "count": 17,
+    "names": [
+      "Snowmen",
+      "MLG",
+      "Electricity",
+      "Tix",
+      "USA Flags",
+      "Rainbows"
+    ],
+    "parent": "ReplicatedStorage/Database/Effects"
+  },
+  {
+    "class": "NumberValue",
+    "count": 15,
+    "names": [
+      "PumpkinBucket",
+      "Goblet",
+      "IHateTornadoesSign",
+      "Moneybag",
+      "Cheeseburger",
+      "Lightblox Jar"
+    ],
+    "parent": "ReplicatedStorage/Database/Accessories"
+  },
+  {
+    "class": "BoolValue",
+    "count": 10,
+    "names": [
+      "Unstoppable",
+      "Rainwrapped",
+      "Normal",
+      "Double Trouble",
+      "Bombs Away"
+    ],
+    "parent": "ReplicatedStorage/OldGameodes"
+  },
+  {
+    "class": "StringValue",
+    "count": 10,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Toastnado"
+  },
+  {
+    "class": "StringValue",
+    "count": 8,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Normal"
+  },
+  {
+    "class": "StringValue",
+    "count": 8,
+    "names": [
+      "walk",
+      "swimidle",
+      "swim",
+      "run",
+      "jump",
+      "idle"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultAnimations"
+  },
+  {
+    "class": "StringValue",
+    "count": 6,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/OldGameodes/Normal"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 6,
+    "names": [
+      "SpawnPoint"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/Spawns"
+  },
+  {
+    "class": "BoolValue",
+    "count": 5,
+    "names": [
+      "Zombie Invasion",
+      "Atomic Bomb",
+      "Meteors",
+      "Flood",
+      "Hurricane"
+    ],
+    "parent": "ReplicatedStorage/Assets/BonusDisaster"
+  },
+  {
+    "class": "NumberValue",
+    "count": 5,
+    "names": [
+      "Strong Bones",
+      "Anti-Creature",
+      "Thick Skinned",
+      "Speed Demon",
+      "Super Jump"
+    ],
+    "parent": "ReplicatedStorage/Database/Upgrades"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 5,
+    "names": [
+      "SpawnPoint"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/Spawns"
+  },
+  {
+    "class": "StringValue",
+    "count": 4,
+    "names": [
+      "Decal",
+      "MapName",
+      "Ground",
+      "SpawnCoordinate"
+    ],
+    "parent": "ReplicatedStorage/Trailer Park/MapInfo"
+  },
+  {
+    "class": "StringValue",
+    "count": 4,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Double Trouble"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 4,
+    "names": [
+      "SpawnPoint"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/Spawns"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 3,
+    "names": [
+      "Cam3",
+      "Cam2",
+      "Cam1"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/Cutscene"
+  },
+  {
+    "class": "StringValue",
+    "count": 3,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Triple Threat"
+  },
+  {
+    "class": "StringValue",
+    "count": 3,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Deadnado"
+  },
+  {
+    "class": "NumberValue",
+    "count": 3,
+    "names": [
+      "Map3",
+      "Map2",
+      "Map1"
+    ],
+    "parent": "ReplicatedStorage/MapVote"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 3,
+    "names": [
+      "Cam3",
+      "Cam2",
+      "Cam1"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/Cutscene"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 3,
+    "names": [
+      "Cam3",
+      "Cam2",
+      "Cam1"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/Cutscene"
+  },
+  {
+    "class": "StringValue",
+    "count": 3,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Firenado"
+  },
+  {
+    "class": "StringValue",
+    "count": 3,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Unstoppable"
+  },
+  {
+    "class": "BoolValue",
+    "count": 2,
+    "names": [
+      "survived",
+      "running"
+    ],
+    "parent": "Workspace/leaderboard"
+  },
+  {
+    "class": "StringValue",
+    "count": 2,
+    "names": [
+      "MapStatus",
+      "Version"
+    ],
+    "parent": "Workspace/Server"
+  },
+  {
+    "class": "StringValue",
+    "count": 2,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Sharknado"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftFoot/LeftAnkleRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperLeg"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/WaistBackAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/WaistCenterAttachment"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "DisasterName"
+    ],
+    "parent": "ReplicatedStorage/Assets/BonusDisaster/Meteors"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/OldGameodes/Double Trouble"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperArm/LeftElbowRigAttachment"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Image"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/WaistRigAttachment"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Cutscene_Type"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "MapName"
+    ],
+    "parent": "ReplicatedStorage/MapVote/Map2"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperLeg/RightKneeRigAttachment"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Weight"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultAnimations/idle/Animation1"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftLowerArm"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperArm/RightElbowRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperArm"
+  },
+  {
+    "class": "IntValue",
+    "count": 1,
+    "names": [
+      "Votees"
+    ],
+    "parent": "Workspace/Game/Specials/MapVoteBoard/UI/Frame/VotingPad1"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/4Nado"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Temperature"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftLowerLeg"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/WaistRigAttachment"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Weight"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultAnimations/idle/Animation2"
+  },
+  {
+    "class": "BoolValue",
+    "count": 1,
+    "names": [
+      "InsertDefaultModules"
+    ],
+    "parent": "Chat/ClientChatModules/MessageCreatorModules"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "points"
+    ],
+    "parent": "Workspace/leaderboard"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/LeftCollarAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/NeckRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperArm/LeftShoulderAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftLowerArm/LeftElbowRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftLowerArm/LeftWristRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperLeg/LeftKneeRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftHand/LeftGripAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightHand/RightGripAttachment"
+  },
+  {
+    "class": "BoolValue",
+    "count": 1,
+    "names": [
+      "InsertDefaultModules"
+    ],
+    "parent": "Chat/ClientChatModules/CommandModules"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftLowerLeg/LeftKneeRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/RootRigAttachment"
+  },
+  {
+    "class": "Color3Value",
+    "count": 1,
+    "names": [
+      "Sand"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/TerrainColor"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/Cutscene/Cam1"
+  },
+  {
+    "class": "Color3Value",
+    "count": 1,
+    "names": [
+      "Sand"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/TerrainColor"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "DisasterName"
+    ],
+    "parent": "ReplicatedStorage/Assets/BonusDisaster/Flood"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "MapName"
+    ],
+    "parent": "ReplicatedStorage/MapVote/Map1"
+  },
+  {
+    "class": "ObjectValue",
+    "count": 1,
+    "names": [
+      "RigJoint"
+    ],
+    "parent": "ReplicatedStorage/GuiAnimatorPlugin/Modules/RigModule"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightFoot/RightAnkleRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/Cutscene/Cam3"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "FloodMax"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/DisasterSettings"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "FloodMax"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/DisasterSettings"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/RightHipRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperArm/LeftShoulderRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/Cutscene/Cam3"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/OldGameodes/Rainwrapped"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/Cutscene/Cam1"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/Cutscene/Cam3"
+  },
+  {
     "class": "StringValue",
     "count": 1,
     "names": [
       "InsertionHash"
     ],
     "parent": "InsertService"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightFoot"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftHand/LeftWristRigAttachment"
+  },
+  {
+    "class": "BoolValue",
+    "count": 1,
+    "names": [
+      "ready"
+    ],
+    "parent": "ReplicatedStorage/Hurricane"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperLeg"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/Assets/Gamemodes/Low Gravity"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperLeg/LeftHipRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightLowerArm/RightWristRigAttachment"
+  },
+  {
+    "class": "BoolValue",
+    "count": 1,
+    "names": [
+      "InSession"
+    ],
+    "parent": "Workspace/Game/Signals"
+  },
+  {
+    "class": "Color3Value",
+    "count": 1,
+    "names": [
+      "Grass"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/TerrainColor"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightHand"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftFoot"
+  },
+  {
+    "class": "IntValue",
+    "count": 1,
+    "names": [
+      "Votees"
+    ],
+    "parent": "Workspace/Game/Specials/MapVoteBoard/UI/Frame/VotingPad3"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/BodyFrontAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightLowerLeg/RightAnkleRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperArm/RightShoulderAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo/Cutscene/Cam2"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftHand"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "DebrisMaker"
+    ],
+    "parent": "Workspace/Base"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/OldGameodes/Unstoppable"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "DisasterName"
+    ],
+    "parent": "ReplicatedStorage/Assets/BonusDisaster/Hurricane"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/RightShoulderRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/WaistFrontAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/LeftShoulderRigAttachment"
+  },
+  {
+    "class": "BoolValue",
+    "count": 1,
+    "names": [
+      "InsertDefaultModules"
+    ],
+    "parent": "Chat/ChatModules"
+  },
+  {
+    "class": "IntValue",
+    "count": 1,
+    "names": [
+      "Mode"
+    ],
+    "parent": "ReplicatedStorage/Zombie"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/NeckAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LowerTorso/LeftHipRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/Cutscene/Cam1"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperLeg/RightHipRigAttachment"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Cutscene_Type"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightHand/RightWristRigAttachment"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "MapName"
+    ],
+    "parent": "ReplicatedStorage/MapVote/Map3"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Temperature"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftUpperArm"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/Cutscene/Cam2"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/RightCollarAttachment"
+  },
+  {
+    "class": "BoolValue",
+    "count": 1,
+    "names": [
+      "InSession"
+    ],
+    "parent": "Workspace/Server"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Temperature"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Cutscene_Type"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/MapInfo"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightLowerLeg/RightKneeRigAttachment"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "DisasterName"
+    ],
+    "parent": "ReplicatedStorage/Assets/BonusDisaster/Atomic Bomb"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightLowerArm/RightElbowRigAttachment"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/UpperTorso/BodyBackAttachment"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Image"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightUpperArm/RightShoulderRigAttachment"
+  },
+  {
+    "class": "ObjectValue",
+    "count": 1,
+    "names": [
+      "WhichTornado"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95/Model/DPart"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightLowerLeg"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "Decal"
+    ],
+    "parent": "ReplicatedStorage/OldGameodes/Bombs Away"
+  },
+  {
+    "class": "StringValue",
+    "count": 1,
+    "names": [
+      "DisasterName"
+    ],
+    "parent": "ReplicatedStorage/Assets/BonusDisaster/Zombie Invasion"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "LookAt"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Timberton/MapInfo/Cutscene/Cam2"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "FloodMax"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Neighborhood/MapInfo/DisasterSettings"
+  },
+  {
+    "class": "NumberValue",
+    "count": 1,
+    "names": [
+      "Image"
+    ],
+    "parent": "ReplicatedStorage/Assets/Maps/Interstate 95"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalPosition"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/LeftLowerLeg/LeftAnkleRigAttachment"
+  },
+  {
+    "class": "IntValue",
+    "count": 1,
+    "names": [
+      "Votees"
+    ],
+    "parent": "Workspace/Game/Specials/MapVoteBoard/UI/Frame/VotingPad2"
+  },
+  {
+    "class": "Vector3Value",
+    "count": 1,
+    "names": [
+      "OriginalSize"
+    ],
+    "parent": "StarterPlayer/HumanoidDefaultAssets/HumanoidDefaultBodyPartsR15/RightLowerArm"
   }
 ]
